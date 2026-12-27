@@ -1083,7 +1083,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PdfLabel;
 'use strict';
 var LS_KEY = 'apb.stok.fase2.v1';
 var HOSTED_URL = 'https://apbofficial-sudo.github.io/apb-stok-gudang/';
-var APP_VERSI = '2026-12-27';
+var APP_VERSI = '2026-12-28';
 var DEFAULT_KAT = [{ kode:'PF', nama:'Parfum' }, { kode:'SK', nama:'Skincare' }, { kode:'HC', nama:'Hair & Body' }, { kode:'BN', nama:'Bonus' }, { kode:'KM', nama:'Kemasan & bahan' }];
 var CMD = { 'CMD-SIMPAN': { sku:'CMD-SIMPAN', nama:'SIMPAN', varian:'label perintah untuk scanner', ukuran:null, satuan:'', kat:'CMD', aktif:true, cmd:true }, 'CMD-BATAL': { sku:'CMD-BATAL', nama:'BATAL', varian:'label perintah untuk scanner', ukuran:null, satuan:'', kat:'CMD', aktif:true, cmd:true } };
 /* ===== KARTU PACKER =====
@@ -2074,7 +2074,8 @@ $('impor-jalankan').addEventListener('click', function(){
 });
 
 /* ===== LABEL (cetak) ===== */
-function kartuPacker(p){ return { sku:p.kode, nama:'KARTU PACKER ' + packerHuruf(p.kode), varian:p.nama || 'scan sebelum resi', ukuran:null, satuan:'', kat:'CMD', aktif:true, cmd:true, kartu:true }; }
+/* kartu packer: nama orangnya yang paling besar di label (dari tab PACKER); kode di bawah barcode tetap ada untuk diketik kalau perlu */
+function kartuPacker(p){ var h = packerHuruf(p.kode); return { sku:p.kode, nama: p.nama || ('KARTU PACKER ' + h), varian: p.nama ? 'kartu packer ' + h : 'scan sebelum resi', ukuran:null, satuan:'', kat:'CMD', aktif:true, cmd:true, kartu:true }; }
 function labelProduk(){ return produkList().filter(function(p){ return p.aktif; }).concat([CMD['CMD-SIMPAN'], CMD['CMD-BATAL']]).concat(packerDaftar().map(kartuPacker)); }
 function labelBySku(sku){ if (CMD[sku]) return CMD[sku]; var k = packerTerdaftar(sku); return k ? kartuPacker(k) : produkBySku(sku); }
 var LY_FIELDS = ['cols','rows','w','h','mt','ml','gx','gy'];
