@@ -145,6 +145,15 @@ tr.detail td{background:var(--surface-2);padding:6px 10px 10px 28px}
 .rl.aktif{border-color:var(--accent);background:var(--accent);color:var(--accent-fg)}
 .rl.aktif span{color:var(--accent-fg);opacity:.85}
 .kond{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.kpacker{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;border:1px solid var(--line);border-left:6px solid var(--muted);border-radius:8px;padding:12px 14px;margin:10px 0;background:var(--surface-2)}
+.kpacker.ada{border-color:var(--ok);background:var(--ok-soft)}
+.kpacker.kosong{border-color:var(--danger);background:var(--danger-soft)}
+.kpacker .kp-l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.kpacker .kp-nama{font-size:28px;line-height:1.1;font-weight:700}
+.kpacker .kp-n{font-size:15px}
+.kpacker .kp-n b[data-paket]{font-size:22px;font-variant-numeric:tabular-nums}
+.rtanda{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.rtanda .check{align-items:flex-start} .rtanda .check input{margin-top:3px;flex:none}
 .kbagus{font-size:12.5px;color:var(--muted);margin-right:2px;white-space:nowrap}
 .kbagus.ada{color:var(--ok);font-weight:650}
 .kgrp{display:inline-flex;gap:2px}
@@ -277,10 +286,10 @@ details li{margin:4px 0}
     <!-- ===== CEK ===== -->
     <section class="panel" id="tab-cek">
       <div class="hero">
-        <h2>Cek stok</h2>
-        <div class="scanbox"><input type="text" id="cek-input" placeholder="Scan atau ketik SKU…" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" data-cam="cek">Kamera</button></div>
+        <h2>Cek stok · cari resi</h2>
+        <div class="scanbox"><input type="text" id="cek-input" placeholder="Scan produk, atau scan / ketik nomor resi…" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" data-cam="cek">Kamera</button></div>
       </div>
-      <div class="result" id="cek-result"><span class="muted">Scan barcode produk untuk melihat stok per batch.</span></div>
+      <div class="result" id="cek-result"><span class="muted">Scan barcode produk untuk melihat stok per batch. Scan atau ketik <b>nomor resi</b> untuk melihat packernya, petugas scan, jam, dan isi paketnya.</span></div>
       <div id="cek-batch"></div>
       <div class="toolbar" id="cek-actions" hidden>
         <button class="btn primary" id="cek-ke-keluar">Catat keluar</button>
@@ -291,7 +300,7 @@ details li{margin:4px 0}
 
     <!-- ===== KELUAR ===== -->
     <section class="panel" id="tab-keluar" hidden>
-      <div class="card-h"><h2>Barang keluar</h2><span class="muted small">Scan resi dulu, lalu scan produk satu per satu — setiap pcs harus discan, jumlah penjualan tidak bisa diketik. Batch dipilih otomatis (expiry terdekat keluar dulu).</span></div>
+      <div class="card-h"><h2>Barang keluar</h2><span class="muted small">Scan <b>kartu packer</b>, lalu resi, lalu produk satu per satu — setiap pcs harus discan, jumlah penjualan tidak bisa diketik. Batch dipilih otomatis (expiry terdekat keluar dulu).</span></div>
       <div class="card">
         <div class="radio-row">
           <label class="check"><input type="radio" name="k-tipe" value="OUT" checked> Penjualan / kirim</label>
@@ -299,6 +308,7 @@ details li{margin:4px 0}
           <label class="check"><input type="radio" name="k-tipe" value="WRITE_OFF"> Rusak, expired, tester, konten <span class="badge">admin</span></label>
           <label class="check"><input type="radio" name="k-tipe" value="ADJUST"> Koreksi stok (kurangi) <span class="badge">admin</span></label>
         </div>
+        <div class="kpacker" id="k-packer" hidden></div>
         <div class="grid g2">
           <label class="f">Nomor resi / referensi <input type="text" id="k-ref" placeholder="scan barcode resi, atau ketik" autocomplete="off"></label>
           <label class="f" id="k-alasan-wrap" hidden>Alasan (wajib) <input type="text" id="k-alasan" placeholder="mis. botol pecah saat packing" autocomplete="off"></label>
@@ -377,8 +387,12 @@ details li{margin:4px 0}
         </div>
         <div id="r-paket" hidden>
           <div class="rpaket-h"><b class="mono" id="r-resi"></b><span id="r-badge"></span><span class="spacer"></span><span class="muted small" id="r-info"></span></div>
-          <div class="note" id="r-patokan" style="margin-top:10px">Barang <b>bagus</b> tidak perlu ditekan apa-apa. Kalau ada yang tidak bagus, tekan kondisinya di baris barang itu: <b>Kemasan rusak</b> (dus, segel, atau label rusak — isinya masih bagus) · <b>Isi rusak</b> (bocor, pecah, bekas dipakai, isinya berkurang) · <b>Ragu</b> (tidak yakin — biar dicek Kepala Gudang).</div>
+          <div class="note" id="r-patokan" style="margin-top:10px"><b>Rekam video dulu sebelum paket dibuka</b> — nomor resinya harus terbaca di video. Barang <b>bagus</b> tidak perlu ditekan apa-apa. Kalau ada yang tidak bagus, tekan kondisinya di baris barang itu: <b>Kemasan rusak</b> (dus, segel, atau label rusak — isinya masih bagus) · <b>Isi rusak</b> (bocor, pecah, bekas dipakai, isinya berkurang) · <b>Ragu</b> (tidak yakin — biar dicek Kepala Gudang).</div>
           <div class="table-wrap" style="margin-top:10px"><table id="r-tabel"><thead><tr><th>SKU</th><th>Produk</th><th class="num">Seharusnya</th><th class="num">Ditemukan</th><th>Kondisi</th><th>Balik ke</th></tr></thead><tbody id="r-body"></tbody></table></div>
+          <div class="rtanda" id="r-tanda" hidden>
+            <label class="check"><input type="checkbox" id="r-video"> <span><b>Video buka paket sudah direkam</b> — nomor resinya terbaca di video</span></label>
+            <label class="check"><input type="checkbox" id="r-tidaksesuai"> <span><b>Isi tidak sesuai</b> — bukan barang yang kita kirim (ditukar, palsu, atau barang lain). Masuk daftar banding untuk admin marketplace.</span></label>
+          </div>
           <div class="toolbar" style="margin-top:10px">
             <span class="muted small" id="r-summary"></span>
             <span class="spacer"></span>
@@ -1069,9 +1083,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PdfLabel;
 'use strict';
 var LS_KEY = 'apb.stok.fase2.v1';
 var HOSTED_URL = 'https://apbofficial-sudo.github.io/apb-stok-gudang/';
-var APP_VERSI = '2026-12-04';
+var APP_VERSI = '2026-12-27';
 var DEFAULT_KAT = [{ kode:'PF', nama:'Parfum' }, { kode:'SK', nama:'Skincare' }, { kode:'HC', nama:'Hair & Body' }, { kode:'BN', nama:'Bonus' }, { kode:'KM', nama:'Kemasan & bahan' }];
 var CMD = { 'CMD-SIMPAN': { sku:'CMD-SIMPAN', nama:'SIMPAN', varian:'label perintah untuk scanner', ukuran:null, satuan:'', kat:'CMD', aktif:true, cmd:true }, 'CMD-BATAL': { sku:'CMD-BATAL', nama:'BATAL', varian:'label perintah untuk scanner', ukuran:null, satuan:'', kat:'CMD', aktif:true, cmd:true } };
+/* ===== KARTU PACKER =====
+   Kartu berbarcode PACKER-A, PACKER-B, … dipindai tukang scan sebelum resi, supaya tiap nomor resi tercatat dikerjakan packer siapa.
+   Kartu berlaku sampai kartu lain dipindai, paling banyak sekian resi (pengaturan packer_batas, bawaan 10), dan hanya pada hari itu.
+   Daftar kode + nama datang dari server (tab PACKER di spreadsheet). Server versi 7 belum mengirim daftar: dipakai kode A–J tanpa nama. */
+var PACKER_RE = /^PACKER-[A-Z0-9]{1,12}$/;
+var PACKER_BAWAAN = 'ABCDEFGHIJ'.split('').map(function(h){ return { kode:'PACKER-' + h, nama:'' }; });
 var PRESETS = [
   { id:'24', label:'24 label · 70 × 37 mm (3 kolom × 8 baris)', cols:3, rows:8, w:70, h:37, mt:0.5, ml:0, gx:0, gy:0 },
   { id:'21', label:'21 label · 63,5 × 38,1 mm (3 × 7)', cols:3, rows:7, w:63.5, h:38.1, mt:15.15, ml:7.25, gx:2.5, gy:0 },
@@ -1090,7 +1110,7 @@ function freshState(){
   return { version:2, server:{ url:'', pin:'', petugas:'', role:'', nama_gudang:'', sheet_url:'' }, online:false, cache:null, lastSync:null,
     kategori: DEFAULT_KAT.map(function(k){ return { kode:k.kode, nama:k.nama }; }),
     layout:{ preset:'24', cols:3, rows:8, w:70, h:37, mt:0.5, ml:0, gx:0, gy:0, start:1, barH:10, teks:'normal', kode:'auto', nama:true, varian:true, harga:false, rak:false },
-    job:{}, keluar:{ ref:'', tipe:'OUT', alasan:'', lines:[] }, masuk:{ ref:'', tipe:'IN', catatan:'', lines:[] }, retur:{ resi:'', mode:'', sudah:false, sisa:0, prioritas:false, alasanPrior:'', info:null, lines:[] }, returLangkah:'periksa', pending:{}, presetsUser:[] };
+    job:{}, keluar:{ ref:'', tipe:'OUT', alasan:'', lines:[] }, masuk:{ ref:'', tipe:'IN', catatan:'', lines:[] }, retur:{ resi:'', mode:'', sudah:false, sisa:0, prioritas:false, alasanPrior:'', info:null, lines:[], video:false, tidakSesuai:false }, returLangkah:'periksa', pending:{}, presetsUser:[], packer:{ kode:'', n:0, tgl:'' } };
 }
 function load(){ try { var raw = localStorage.getItem(LS_KEY); if (raw) { state = JSON.parse(raw); var f = freshState(); Object.keys(f).forEach(function(k){ if (state[k] === undefined) state[k] = f[k]; }); migrasiLayout(); return; } } catch (e) {} state = freshState(); }
 /* preset 84 (Blueprint 32 × 19): angka final = hasil uji cetak di printer gudang (10 Okt 2026): atas 1,5 · kiri 3,5 · jarak kolom 2,4 · jarak baris 2,3.
@@ -1125,6 +1145,21 @@ function beep(ok){ try { audioCtx = audioCtx || new (window.AudioContext || wind
 /* ===== data dari cache server ===== */
 function produkList(){ return state.cache ? state.cache.produk : []; }
 function produkBySku(sku){ sku = normSku(sku); if (CMD[sku]) return CMD[sku]; return produkList().filter(function(p){ return p.sku === sku; })[0] || null; }
+/* ----- kartu packer ----- */
+function kodePacker(v){ var c = normSku(v); return PACKER_RE.test(c) ? c : ''; }
+function serverV8(){ return !!(state.cache && state.cache.versi >= 8); }
+function packerServer(){ var l = state.cache && state.cache.packer; return (l && l.length) ? l : null; }
+function packerDaftar(){ return packerServer() || PACKER_BAWAAN; }
+function packerTerdaftar(kode){ return packerDaftar().filter(function(p){ return p.kode === kode; })[0] || null; }
+/* daftar dari server kosong (tab PACKER belum diisi, atau server lama) → semua kode berbentuk PACKER-… diterima */
+function packerBoleh(kode){ return !packerServer() || !!packerTerdaftar(kode); }
+function packerHuruf(kode){ return String(kode || '').replace(/^PACKER-/, ''); }
+function packerNama(kode){ var p = packerTerdaftar(kode); return p && p.nama ? p.nama + ' (' + packerHuruf(kode) + ')' : 'Packer ' + packerHuruf(kode); }
+function packerWajib(){ var s = state.cache && state.cache.pengaturan; return !(s && s.packer_wajib === false); }
+function packerBatas(){ var s = state.cache && state.cache.pengaturan, n = s ? Number(s.packer_batas) : NaN; return (s && s.packer_batas != null && s.packer_batas !== '' && isFinite(n) && n >= 0) ? Math.round(n) : 10; }
+function packerKosong(){ return { kode:'', n:0, tgl:'' }; }
+/* kartu yang sedang berlaku ('' kalau tidak ada). Kartu dari hari sebelumnya tidak berlaku lagi. */
+function packerAktif(){ var P = state.packer; if (!P || !P.kode) return ''; if (P.tgl !== todayStr()) { state.packer = packerKosong(); save(); return ''; } return P.kode; }
 function pFix(p){ /* normalisasi produk dari server untuk tampilan */ return { sku:p.sku, nama:p.nama || '', varian:p.varian || '', ukuran:(p.ukuran === '' || p.ukuran == null) ? null : Number(p.ukuran), satuan:p.satuan || '', kat:p.kategori || p.kat || '', bpom:p.bpom || '', harga:(p.harga === '' || p.harga == null) ? null : Number(p.harga), stokMin:Number(p.stok_min || 0), isiKardus:(p.isi_kardus === '' || p.isi_kardus == null || !(Number(p.isi_kardus) > 0)) ? null : Number(p.isi_kardus), rak:p.rak || '', bcLuar:p.barcode_kemasan || '', aktif:p.aktif !== false && p.aktif !== 'FALSE' && p.aktif !== 0, dicetakPada:p.dicetak_pada || '', dibuat:p.dibuat || '' }; }
 function pRaw(q){ return { sku:q.sku, nama:q.nama, varian:q.varian, ukuran:q.ukuran == null ? '' : q.ukuran, satuan:q.satuan, kategori:q.kat, bpom:q.bpom, harga:q.harga == null ? '' : q.harga, stok_min:q.stokMin || 0, isi_kardus:q.isiKardus == null ? '' : q.isiKardus, rak:q.rak, barcode_kemasan:q.bcLuar, aktif:!!q.aktif, dicetak_pada:q.dicetakPada || '', dibuat:q.dibuat || '' }; }
 function stokRows(sku){ return (state.cache ? state.cache.stok : []).filter(function(r){ return (!sku || r.sku === sku); }); }
@@ -1184,7 +1219,7 @@ function api(aksi, data, idem){
     .catch(function(e){ if (/menghubungi|menjawab/.test(e.message)) setOnline(false); throw e; });
 }
 function applySnapshot(s){
-  state.cache = { versi:Number(s.versi) || 1, produk:(s.produk || []).map(pFix), batch:s.batch || [], stok:s.stok || [], mutasi:s.mutasi || [], pengaturan:s.pengaturan || {}, today:s.today || todayStr(), waktu:s.waktu, exec_url:s.exec_url || '' };
+  state.cache = { versi:Number(s.versi) || 1, produk:(s.produk || []).map(pFix), batch:s.batch || [], stok:s.stok || [], mutasi:s.mutasi || [], pengaturan:s.pengaturan || {}, packer:Array.isArray(s.packer) ? s.packer : [], today:s.today || todayStr(), waktu:s.waktu, exec_url:s.exec_url || '' };
   state.server.role = s.role || state.server.role; state.server.nama_gudang = (s.pengaturan && s.pengaturan.nama_gudang) || state.server.nama_gudang; if (s.sheet_url) state.server.sheet_url = s.sheet_url;
   state.lastSync = new Date().toISOString(); save(); setOnline(true); renderData();
 }
@@ -1210,7 +1245,17 @@ document.addEventListener('click', function(e){ var g = e.target.closest('[data-
 /* ===== CEK ===== */
 var cekSku = null;
 function renderCek(sku){
-  var p = produkBySku(sku), box = $('cek-result');
+  var p = produkBySku(sku), box = $('cek-result'), kartu = kodePacker(sku);
+  cekResiNo++;
+  if (kartu) {
+    var boleh = packerBoleh(kartu), tp = packerTerdaftar(kartu);
+    cekSku = null; $('cek-batch').innerHTML = ''; $('cek-actions').hidden = true;
+    box.className = 'result ' + (boleh ? 'found' : 'miss');
+    box.innerHTML = '<span class="big">Kartu packer: ' + esc(packerNama(kartu)) + '</span><span class="mono">' + esc(kartu) + '</span><span class="small">' + (boleh ? 'Dipindai di tab Keluar sebelum resi, supaya paketnya tercatat atas nama packer ini.' + (tp && !tp.nama ? ' Namanya belum diisi di tab PACKER pada spreadsheet.' : '') : 'Kartu ini belum terdaftar di tab PACKER pada spreadsheet.') + '</span>';
+    beep(boleh); return;
+  }
+  /* bukan kode produk: dicari sebagai nomor resi (server versi 8) */
+  if (!p && serverV8() && normSku(sku).length >= 6) return cariResi(sku);
   if (!p || p.cmd) { box.className = 'result miss'; box.innerHTML = '<span class="big">Tidak terdaftar</span><span class="mono">' + esc(normSku(sku)) + '</span><span class="small">Kode terbaca tapi tidak ada di master produk.</span>'; $('cek-batch').innerHTML = ''; $('cek-actions').hidden = true; beep(false); cekSku = null; return; }
   cekSku = p.sku; beep(true);
   var total = totalStok(p.sku), bs = batchesOf(p.sku), status = total <= 0 ? '<span class="badge off">KOSONG</span>' : total < p.stokMin ? '<span class="badge warn">KRITIS</span>' : '<span class="badge ok">AMAN</span>';
@@ -1221,6 +1266,45 @@ function renderCek(sku){
     '<span class="small">' + status + ' ' + esc(katNama(p.kat)) + (p.rak ? ' · rak ' + esc(p.rak) : '') + (p.harga != null ? ' · ' + fmtRp(p.harga) : '') + '</span>';
   $('cek-batch').innerHTML = bs.length ? '<div class="table-wrap"><table><thead><tr><th>Batch</th><th>Expiry</th><th>Sisa hari</th><th class="num">Stok</th><th>Kardus</th><th></th></tr></thead><tbody>' + bs.map(function(b){ return '<tr><td class="mono">' + esc(b.batch) + '</td><td>' + fmtTgl(b.expiry) + '</td><td>' + (b.hari == null ? '—' : fmtNum(b.hari)) + '</td><td class="num">' + fmtNum(b.qty) + '</td><td class="small">' + esc(fmtKardus(b.qty, b.isi) || '—') + '</td><td>' + badgeBatch(b) + tombolLepas(p.sku, b) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="muted small">Belum ada stok untuk produk ini.</p>';
   $('cek-actions').hidden = false;
+}
+/* ----- cari resi: siapa packernya, siapa yang scan, jam berapa, isinya apa ----- */
+var cekResiNo = 0;
+function teksReturResi(rt){
+  var b = [];
+  if (rt.status === 'DIPERIKSA') {
+    b.push('diperiksa ' + fmtWaktu(rt.diperiksa) + (rt.petugas ? ' oleh ' + rt.petugas : ''));
+    b.push('kembali ' + fmtNum(rt.kembali) + ' pcs (bagus ' + fmtNum(rt.layak) + ', tidak bagus ' + fmtNum(rt.karantina) + ')');
+    if (rt.kurang) b.push('kurang ' + fmtNum(rt.kurang)); if (rt.lebih) b.push('lebih ' + fmtNum(rt.lebih));
+    if (rt.tidak_sesuai) b.push('isi tidak sesuai');
+    if (rt.video === 'YA') b.push('video ada'); else if (rt.video === 'TIDAK') b.push('tanpa video');
+    if (rt.tindak_lanjut) b.push('tindak lanjut: ' + rt.tindak_lanjut);
+  } else b.push('paket retur diterima ' + fmtWaktu(rt.diterima) + ', belum diperiksa');
+  return b.join(' · ');
+}
+function cariResi(v){
+  var resi = normSku(v), box = $('cek-result'), no = ++cekResiNo;
+  cekSku = null; $('cek-batch').innerHTML = ''; $('cek-actions').hidden = true;
+  box.className = 'result'; box.innerHTML = '<span class="muted">Mencari resi ' + esc(resi) + '…</span>';
+  api('resi_cari', { resi:resi }).then(function(r){ if (no === cekResiNo) tampilResi(r, resi); }).catch(function(e){
+    if (no !== cekResiNo) return;
+    box.className = 'result miss'; box.innerHTML = '<span class="big">Gagal mencari</span><span class="mono">' + esc(resi) + '</span><span class="small">' + esc(e.message) + '</span>'; beep(false);
+  });
+}
+function tampilResi(r, dicari){
+  var box = $('cek-result'), rt = r.retur;
+  if (!r.ditemukan) {
+    box.className = 'result miss';
+    box.innerHTML = '<span class="big">Tidak ditemukan</span><span class="mono">' + esc(dicari) + '</span><span class="small">Bukan kode produk, dan tidak ada barang keluar yang tercatat dengan nomor resi ini.' + (rt ? ' Di daftar retur: ' + esc(teksReturResi(rt)) + '.' : '') + '</span>';
+    $('cek-batch').innerHTML = ''; beep(false); return;
+  }
+  box.className = 'result found';
+  box.innerHTML = '<span class="small">Nomor resi' + (r.ekspedisi && r.ekspedisi !== 'lainnya' ? ' · ' + esc(r.ekspedisi) : '') + '</span><span class="big mono" data-cr="resi">' + esc(r.resi) + '</span>' +
+    '<div class="stat"><div><b data-cr="packer">' + esc(r.packer || '—') + '</b><span>' + (r.packer ? 'packer (dari kartu)' : 'packer — discan sebelum ada kartu packer') + '</span></div><div><b data-cr="petugas">' + esc(r.petugas || '—') + '</b><span>petugas scan</span></div><div><b data-cr="waktu">' + esc(fmtWaktu(r.waktu)) + '</b><span>waktu scan (WIB)</span></div><div><b data-cr="pcs">' + fmtNum(r.pcs) + '</b><span>pcs</span></div></div>' +
+    (rt ? '<span class="small" data-cr="retur"><span class="badge ' + (rt.tidak_sesuai || rt.kurang || rt.lebih ? 'off' : 'gold') + '">RETUR</span> ' + esc(teksReturResi(rt)) + '</span>' : '');
+  $('cek-batch').innerHTML = '<div class="table-wrap"><table><thead><tr><th>Waktu (WIB)</th><th>SKU</th><th>Produk</th><th>Batch</th><th class="num">Jumlah</th><th>Packer</th><th>Petugas scan</th></tr></thead><tbody>' +
+    (r.baris || []).map(function(b){ return '<tr><td class="small mono">' + esc(fmtWaktu(b.waktu)) + '</td><td class="mono"><b>' + esc(b.sku) + '</b></td><td>' + esc(b.nama) + '</td><td class="mono">' + esc(b.batch) + '</td><td class="num"><b>' + fmtNum(b.qty) + '</b></td><td>' + esc(b.packer || '—') + '</td><td>' + esc(b.petugas) + '</td></tr>'; }).join('') +
+    '</tbody></table></div>' + (r.jumlah_baris > (r.baris || []).length ? '<p class="muted small">… dan ' + fmtNum(r.jumlah_baris - r.baris.length) + ' baris lagi.</p>' : '');
+  beep(true);
 }
 function tombolLepas(sku, b){ return (b.karantina && b.qty > 0 && state.server.role === 'admin') ? ' <button class="btn sm" data-lepas="' + esc(sku) + '" data-batch="' + esc(b.batch) + '" data-qty="' + b.qty + '">Lepas karantina</button>' : ''; }
 function badgeBatch(b){ if (b.karantina) return '<span class="badge warn">karantina</span>'; if (b.expired) return '<span class="badge off">expired</span>'; if (b.hari != null && b.hari <= alertHari()) return '<span class="badge gold">≤ ' + alertHari() + ' hari</span>'; return ''; }
@@ -1271,10 +1355,34 @@ function tambahKeluar(sku, qty){
   if (line) line.qty += (qty || 1); else L.push({ sku:p.sku, qty:qty || 1, batch:'auto' });
   beep(true); kMsg(''); save(); renderKeluar();
 }
+/* Kotak "Sekarang untuk: (nama), paket ke-3 dari 10" di atas kolom resi — hanya untuk Penjualan / kirim */
+function renderPacker(tipe){
+  var box = $('k-packer'); box.hidden = tipe !== 'OUT'; if (tipe !== 'OUT') return;
+  var aktif = packerAktif(), batas = packerBatas(), wajib = packerWajib();
+  box.className = 'kpacker' + (aktif ? ' ada' : wajib ? ' kosong' : '');
+  box.innerHTML = aktif
+    ? '<span class="kp-l">Sekarang untuk</span><b class="kp-nama" data-packer="' + esc(aktif) + '">' + esc(packerNama(aktif)) + '</b><span class="kp-n">paket ke-<b data-paket="' + ((state.packer.n || 0) + 1) + '">' + fmtNum((state.packer.n || 0) + 1) + '</b>' + (batas > 0 ? ' dari ' + fmtNum(batas) : '') + '</span><span class="spacer"></span><button type="button" class="btn sm" id="k-packer-ganti">Ganti packer</button>'
+    : '<span class="kp-l">Packer</span><b class="kp-nama" data-packer="">belum ada</b><span class="kp-n">' + (wajib ? 'Scan <b>kartu packer</b> dulu — tanpa kartu, barang keluar tidak bisa disimpan.' : 'Scan kartu packer supaya paketnya tercatat atas nama packernya.') + '</span>';
+}
+function setPacker(kode){
+  if (kTipe() !== 'OUT') { kMsg('Kartu packer hanya dipakai untuk Penjualan / kirim.', true); beep(false); return; }
+  if (!packerBoleh(kode)) { kMsg('Kartu ' + kode + ' belum terdaftar. Tambahkan dulu di tab PACKER pada spreadsheet, lalu tekan Segarkan di tab Stok.', true); beep(false); return; }
+  state.packer = { kode:kode, n:0, tgl:todayStr() }; save(); renderKeluar();
+  kMsg('Packer: ' + packerNama(kode) + '. Sekarang scan resi, lalu produknya.'); beep(true);
+}
+/* satu paket tersimpan untuk kartu ini: hitungan naik; kalau sudah sampai batas, kartu dilepas supaya dipindai lagi */
+function packerSesudahSimpan(kode){
+  var P = state.packer, nama = packerNama(kode), batas = packerBatas();
+  if (!P || P.kode !== kode) return ' · packer ' + nama;
+  P.n = (P.n || 0) + 1;
+  if (batas > 0 && P.n >= batas) { state.packer = packerKosong(); return ' · packer ' + nama + ' — sudah ' + fmtNum(batas) + ' paket, scan kartu packer lagi'; }
+  return ' · packer ' + nama + ' (paket ke-' + fmtNum(P.n) + (batas > 0 ? ' dari ' + fmtNum(batas) : '') + ')';
+}
 function kMsg(msg, err){ $('k-msg').innerHTML = msg ? '<div class="note ' + (err ? 'danger' : 'ok') + '">' + esc(msg) + '</div>' : ''; }
 function renderKeluar(){
   var K = state.keluar, body = $('k-body'), total = 0, tipe = kTipe();
   $('k-alasan-wrap').hidden = !(tipe === 'WRITE_OFF' || tipe === 'ADJUST');
+  renderPacker(tipe);
   body.innerHTML = K.lines.map(function(l, i){
     var p = produkBySku(l.sku) || { sku:l.sku, nama:'?' }, bs = batchesOf(l.sku), ada = totalStok(l.sku); total += l.qty;
     var batchCell;
@@ -1301,6 +1409,8 @@ $('k-ref').addEventListener('keydown', function(e){
   if (e.key !== 'Enter') return; e.preventDefault();
   var kode = normSku(this.value);
   /* barcode produk / label perintah terscan saat kursor masih di kolom resi: jangan jadi nomor resi (paketnya nanti tidak bisa dicari saat retur) */
+  /* kartu packer terscan saat kursor di kolom resi: jadi packer aktif, bukan nomor resi */
+  if (kodePacker(kode)) { this.value = ''; state.keluar.ref = ''; save(); setPacker(kode); this.focus(); return; }
   if (kode && CMD[kode]) { this.value = ''; state.keluar.ref = ''; save(); routeScanKeluar(kode); return; }
   if (kode && produkBySku(kode) && kTipe() === 'OUT') { this.value = ''; state.keluar.ref = ''; save(); tambahKeluar(kode); kMsg('Itu barcode produk, bukan resi — produknya sudah masuk daftar. Sekarang scan barcode resi di label pengiriman.', true); this.focus(); return; }
   $('k-scan').focus();
@@ -1309,6 +1419,7 @@ $('k-alasan').addEventListener('input', function(){ state.keluar.alasan = this.v
 $('k-scan').addEventListener('keydown', function(e){ if (e.key !== 'Enter') return; e.preventDefault(); var v = this.value.trim(); this.value = ''; if (!v) return; routeScanKeluar(v); });
 function routeScanKeluar(v){
   var code = normSku(v);
+  if (kodePacker(code)) return setPacker(code);
   if (code === 'CMD-SIMPAN') return simpanKeluar();
   if (code === 'CMD-BATAL') { state.keluar.lines = []; save(); renderKeluar(); kMsg('Daftar dikosongkan.'); return; }
   if (produkBySku(code) && !CMD[code]) return tambahKeluar(code);
@@ -1323,10 +1434,17 @@ function simpanKeluar(){
   if ((tipe === 'WRITE_OFF' || tipe === 'ADJUST') && !$('k-alasan').value.trim()) { kMsg('Isi alasannya dulu.', true); $('k-alasan').focus(); return; }
   if ((tipe === 'WRITE_OFF' || tipe === 'ADJUST') && K.lines.some(function(l){ return l.batch === 'auto'; })) { kMsg('Untuk rusak/expired/koreksi pilih batch-nya satu per satu (bukan otomatis).', true); return; }
   if (tipe === 'OUT' && K.ref && produkBySku(K.ref)) { kMsg('Kolom nomor resi berisi kode produk (' + normSku(K.ref) + '). Kosongkan, lalu scan barcode resi di label pengiriman.', true); $('k-ref').focus(); return; }
+  if (kodePacker(K.ref)) { kMsg('Kolom nomor resi berisi kode kartu packer (' + normSku(K.ref) + '). Kosongkan, lalu scan barcode resi di label pengiriman.', true); beep(false); $('k-ref').focus(); return; }
   if ((tipe === 'OUT' || tipe === 'PAKAI') && !K.ref) { kMsg(tipe === 'PAKAI' ? 'Isi referensinya dulu (nomor surat jalan ke maklon / nomor produksi).' : 'Isi nomor resi / referensi dulu (bisa discan dari label resi).', true); $('k-ref').focus(); return; }
   var items = K.lines.map(function(l){ return { sku:l.sku, batch:l.batch, qty: tipe === 'ADJUST' ? -l.qty : l.qty }; });
-  kirim('keluar', { tipe:tipe, ref:K.ref, catatan:$('k-alasan').value.trim(), items:items });
+  /* penjualan: wajib ada kartu packer. Kodenya dikirim di "packer" (server versi 8) dan di "catatan" (server versi 7 menyimpannya apa adanya). */
+  var kartu = tipe === 'OUT' ? packerAktif() : '';
+  if (tipe === 'OUT' && !kartu && packerWajib()) { kMsg('Belum ada packer. Scan kartu packer dulu — atau ketik kodenya di kotak scan, misalnya PACKER-A, lalu Enter — baru simpan.', true); beep(false); $('k-scan').focus(); return; }
+  var data = { tipe:tipe, ref:K.ref, catatan: tipe === 'OUT' ? kartu : $('k-alasan').value.trim(), items:items };
+  if (kartu) data.packer = kartu;
+  kirim('keluar', data);
 }
+$('k-packer').addEventListener('click', function(e){ if (!e.target.closest('#k-packer-ganti')) return; state.packer = packerKosong(); save(); renderKeluar(); kMsg('Scan kartu packer berikutnya.'); $('k-scan').focus(); });
 
 /* ===== MASUK ===== */
 function mTipe(){ return document.querySelector('input[name=m-tipe]:checked').value; }
@@ -1374,9 +1492,9 @@ function renderMasuk(){
 $('m-body').addEventListener('click', function(e){ var b = e.target.closest('button[data-i]'); if (!b) return; state.masuk.lines.splice(Number(b.dataset.i), 1); save(); renderMasuk(); });
 document.querySelectorAll('input[name=m-tipe]').forEach(function(r){ r.addEventListener('change', function(){ state.masuk.tipe = mTipe(); save(); renderMasuk(); }); });
 $('m-ref').addEventListener('input', function(){ state.masuk.ref = this.value.trim(); save(); renderMasuk(); });
-$('m-ref').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); $('m-scan').focus(); } });
+$('m-ref').addEventListener('keydown', function(e){ if (e.key !== 'Enter') return; e.preventDefault(); if (kodePacker(this.value)) { this.value = ''; state.masuk.ref = ''; save(); renderMasuk(); mMsg('Itu kartu packer — dipakai di tab Keluar, bukan di sini.', true); beep(false); return; } $('m-scan').focus(); });
 $('m-catatan').addEventListener('input', function(){ state.masuk.catatan = this.value; save(); });
-$('m-scan').addEventListener('keydown', function(e){ if (e.key !== 'Enter') return; e.preventDefault(); var v = this.value.trim(); this.value = ''; if (!v) return; var code = normSku(v); if (code === 'CMD-SIMPAN') return simpanMasuk(); if (code === 'CMD-BATAL') { state.masuk.lines = []; save(); renderMasuk(); return; } if (produkBySku(code) && !CMD[code]) return bukaFormMasuk(code); if (!state.masuk.ref) { state.masuk.ref = v; $('m-ref').value = v; save(); renderMasuk(); mMsg('Referensi: ' + v); beep(true); return; } mMsg('Kode ' + v + ' bukan SKU terdaftar.', true); beep(false); });
+$('m-scan').addEventListener('keydown', function(e){ if (e.key !== 'Enter') return; e.preventDefault(); var v = this.value.trim(); this.value = ''; if (!v) return; var code = normSku(v); if (code === 'CMD-SIMPAN') return simpanMasuk(); if (code === 'CMD-BATAL') { state.masuk.lines = []; save(); renderMasuk(); return; } if (kodePacker(code)) { mMsg('Itu kartu packer — dipakai di tab Keluar, bukan di sini.', true); beep(false); return; } if (produkBySku(code) && !CMD[code]) return bukaFormMasuk(code); if (!state.masuk.ref) { state.masuk.ref = v; $('m-ref').value = v; save(); renderMasuk(); mMsg('Referensi: ' + v); beep(true); return; } mMsg('Kode ' + v + ' bukan SKU terdaftar.', true); beep(false); });
 $('m-batal').addEventListener('click', function(){ state.masuk = { ref:'', tipe:mTipe(), catatan:'', lines:[] }; $('m-ref').value = ''; $('m-catatan').value = ''; $('m-form').hidden = true; save(); renderMasuk(); mMsg(''); $('m-ref').focus(); });
 $('m-simpan').addEventListener('click', simpanMasuk);
 function simpanMasuk(){
@@ -1427,6 +1545,7 @@ function routeScanRetur(v){
   var code = normSku(v), R = state.retur, terima = langkah() === 'terima';
   if (code === 'CMD-SIMPAN') { if (terima) { rMsg('Di langkah TERIMA tidak ada yang perlu disimpan — tiap resi langsung tercatat.', ''); return null; } return simpanRetur(false); }
   if (code === 'CMD-BATAL') { if (terima) return null; if (R.mode === 'manual') R.lines = []; else R.lines.forEach(function(l){ l.found = 0; l.kemas = 0; l.rusak = 0; l.lain = 0; }); R.lines = R.lines.filter(function(l){ return !l.luar; }); rKosongSiap = false; rTutupSiap = false; save(); renderRetur(); rMsg('Hitungan scan dikosongkan.'); return null; }
+  if (kodePacker(code)) { rMsg('Itu <b>kartu packer</b>, bukan resi. Kartu packer dipakai di tab Keluar.', 'danger'); beep(false); return null; }
   var p = produkBySku(code);
   if (p && !p.cmd) {
     if (terima) { rMsg('Itu barcode <b>produk</b>. Di langkah TERIMA cukup scan <b>resi</b> di label paket. Mau membuka paketnya? <button class="btn sm" data-r="periksa">Pindah ke 2 · PERIKSA</button>', 'danger'); beep(false); return null; }
@@ -1487,7 +1606,7 @@ function cariRetur(resi, terima){
 }
 function bukaPaketRetur(r){
   var lines = (r.isi || []).filter(function(x){ return x.sisa > 0 || !r.sudah; }).map(function(x){ return { sku:x.sku, exp:x.sisa, batch:(x.batch || []).filter(function(b){ return b.sisa > 0; }).map(function(b){ return b.batch; }), found:0, kemas:0, rusak:0, lain:0, pilih:'auto', luar:false, stokTipis: x.stok_tipis === undefined ? !!x.prioritas : !!x.stok_tipis, hampirEd:!!x.hampir_ed, ed:x.ed || '', stokJual:x.stok_jual }; });
-  state.retur = { resi:r.resi, mode: r.ditemukan ? 'catatan' : 'manual', sudah:!!r.sudah, sisa:r.sisa || 0, prioritas:!!r.prioritas, alasanPrior: r.alasan_prioritas || (r.prioritas ? 'stok tipis' : ''), info:{ kirim:r.kirim || {}, paket:r.paket || null }, lines:lines };
+  state.retur = { resi:r.resi, mode: r.ditemukan ? 'catatan' : 'manual', sudah:!!r.sudah, sisa:r.sisa || 0, prioritas:!!r.prioritas, alasanPrior: r.alasan_prioritas || (r.prioritas ? 'stok tipis' : ''), info:{ kirim:r.kirim || {}, paket:r.paket || null }, lines:lines, video:false, tidakSesuai:false };
   rKosongSiap = false; rTutupSiap = false; save(); renderRetur();
   if (returSelesai()) { var pk = r.paket || {}; rMsg('Resi <b>' + esc(r.resi) + '</b> sudah diperiksa' + (pk.diperiksa ? ' pada ' + esc(fmtWaktu(pk.diperiksa)) : '') + (pk.petugas ? ' oleh ' + esc(pk.petugas) : '') + ' — tidak dicatat dua kali.' + (pk.rincian ? '<br><span class="small">' + esc(pk.rincian) + '</span>' : ''), 'warn'); beep(false); return; }
   if (!r.ditemukan) rMsg('Tidak ada catatan kirimnya: scan tiap barang yang ada di paket ini.', 'warn');
@@ -1546,8 +1665,10 @@ function renderRetur(){
   var k = (R.info && R.info.kirim) || {}, selesai = returSelesai(), manual = R.mode === 'manual';
   $('r-resi').textContent = R.resi;
   $('r-badge').innerHTML = (R.prioritas && !selesai ? '<span class="badge off">BUKA DULU</span> ' + (R.alasanPrior ? '<span class="small muted">' + esc(R.alasanPrior) + '</span> ' : '') : '') + (manual ? '<span class="badge warn">tanpa data kirim</span> ' : '') + (R.sudah ? '<span class="badge gold">' + (selesai ? 'sudah diperiksa' : 'sebagian sudah diperiksa') + '</span>' : '');
-  $('r-info').textContent = manual ? '' : [k.tgl ? 'dikirim ' + fmtTgl(k.tgl) : '', k.packer ? 'packer ' + k.packer : '', k.ekspedisi && k.ekspedisi !== 'lainnya' ? k.ekspedisi : '', (k.umur_hari === '' || k.umur_hari == null) ? '' : fmtNum(k.umur_hari) + ' hari lalu'].filter(Boolean).join(' · ');
+  $('r-info').textContent = manual ? '' : [k.tgl ? 'dikirim ' + fmtTgl(k.tgl) : '', serverV8() ? (k.packer ? 'packer ' + k.packer : 'tanpa kartu packer') : '', (serverV8() ? k.petugas_scan : k.packer) ? 'discan ' + (serverV8() ? k.petugas_scan : k.packer) : '', k.ekspedisi && k.ekspedisi !== 'lainnya' ? k.ekspedisi : '', (k.umur_hari === '' || k.umur_hari == null) ? '' : fmtNum(k.umur_hari) + ' hari lalu'].filter(Boolean).join(' · ');
   $('r-patokan').hidden = selesai;
+  /* tanda video dan isi tidak sesuai (server versi 8) */
+  $('r-tanda').hidden = selesai || !serverV8(); $('r-video').checked = !!R.video; $('r-tidaksesuai').checked = !!R.tidakSesuai;
   var totF = 0, totK = 0, totR = 0, totL = 0, totExp = 0, kurang = 0, lebih = 0, today = todayStr();
   $('r-body').innerHTML = R.lines.map(function(l, i){
     var p = produkBySku(l.sku) || { sku:l.sku, nama:'?' }, tb = tidakBagus(l), bagus = l.found - tb, masuk = l.exp == null ? bagus : Math.min(bagus, l.exp), luar = bagus - masuk;
@@ -1702,7 +1823,9 @@ function simpanRetur(kosong){
   /* kemas/rusak/lain = jumlah per kondisi (server versi 7); tidak + alasan = bentuk lama untuk server versi 6 */
   var items = R.lines.filter(function(l){ return l.found > 0; }).map(function(l){ return { sku:l.sku, qty:l.found, kemas:l.kemas || 0, rusak:l.rusak || 0, lain:l.lain || 0, tidak:tidakBagus(l), alasan:KONDISI.filter(function(c){ return l[c.k] > 0; }).map(function(c){ return c.nama.toLowerCase() + ' ×' + l[c.k]; }).join(', '), batch: R.mode === 'manual' ? (l.pilih || 'auto') : 'auto' }; });
   if (!items.length && !kosong) { rMsg(R.mode === 'catatan' ? 'Belum ada barang yang discan. Kalau paketnya memang kosong, tekan <b>Paket kosong</b>.' : 'Belum ada barang yang discan.', 'danger'); beep(false); return null; }
-  return kirimRetur({ resi:R.resi, items:items, kosong:!!kosong, n:150 });
+  var data = { resi:R.resi, items:items, kosong:!!kosong, n:150 };
+  if (serverV8()) { data.video = !!R.video; data.tidak_sesuai = !!R.tidakSesuai; }
+  return kirimRetur(data);
 }
 function kirimRetur(data, idemLama){
   var idem = idemLama || uid(), btn = $('r-simpan'), pend = $('r-pending');
@@ -1710,11 +1833,11 @@ function kirimRetur(data, idemLama){
   return api('retur_simpan', data, idem).then(function(r){
     var h = r.hasil || {}, bagian = [], kemas = h.kemas || 0, rusak = h.rusak || 0, lain = (h.karantina || 0) - kemas - rusak;
     if (r.duplikat) bagian.push('sudah tersimpan sebelumnya');
-    else { if (h.layak) bagian.push(fmtNum(h.layak) + ' bagus → balik ke stok jual'); if (kemas) bagian.push(fmtNum(kemas) + ' kemasan rusak → tunggu kemas ulang'); if (rusak) bagian.push(fmtNum(rusak) + ' isi rusak → tunggu dibuang'); if (lain > 0) bagian.push(fmtNum(lain) + ' → dicek Kepala Gudang'); if (h.kurang) bagian.push(fmtNum(h.kurang) + ' kurang → daftar klaim'); if (h.lebih) bagian.push(fmtNum(h.lebih) + ' di luar catatan kirim'); if (!bagian.length) bagian.push('paket kosong'); }
+    else { if (h.layak) bagian.push(fmtNum(h.layak) + ' bagus → balik ke stok jual'); if (kemas) bagian.push(fmtNum(kemas) + ' kemasan rusak → tunggu kemas ulang'); if (rusak) bagian.push(fmtNum(rusak) + ' isi rusak → tunggu dibuang'); if (lain > 0) bagian.push(fmtNum(lain) + ' → dicek Kepala Gudang'); if (h.kurang) bagian.push(fmtNum(h.kurang) + ' kurang → daftar klaim'); if (h.lebih) bagian.push(fmtNum(h.lebih) + ' di luar catatan kirim'); if (!bagian.length) bagian.push('paket kosong'); if (data.tidak_sesuai) bagian.push('isi tidak sesuai → daftar banding'); if (data.video === false) bagian.push('tanpa video'); }
     if (r.antrean) antreanCache = r.antrean;
     rTerimaLog = rTerimaLog.filter(function(x){ return !resiSama(x.resi, data.resi); });
     returKosongkan(); renderRetur();
-    rMsg('Tersimpan — resi <b>' + esc(data.resi) + '</b>: ' + esc(bagian.join(' · ')) + '. Scan resi berikutnya.', (h.kurang || h.lebih) ? 'warn' : 'ok');
+    rMsg('Tersimpan — resi <b>' + esc(data.resi) + '</b>: ' + esc(bagian.join(' · ')) + '. Scan resi berikutnya.', (h.kurang || h.lebih || data.tidak_sesuai) ? 'warn' : 'ok');
     toast('Retur tersimpan ke spreadsheet.'); beep(true); $('r-scan').focus();
   }).catch(function(e){
     beep(false);
@@ -1745,6 +1868,8 @@ $('r-body').addEventListener('click', function(e){
 });
 $('r-body').addEventListener('change', function(e){ var el = e.target, l = state.retur.lines[Number(el.dataset.i)]; if (!l) return; if (el.dataset.k === 'pilih') l.pilih = el.value; else return; save(); renderRetur(); $('r-scan').focus(); });
 $('r-simpan').addEventListener('click', function(){ simpanRetur(false); });
+$('r-video').addEventListener('change', function(){ state.retur.video = this.checked; save(); $('r-scan').focus(); });
+$('r-tidaksesuai').addEventListener('change', function(){ state.retur.tidakSesuai = this.checked; save(); $('r-scan').focus(); });
 $('r-kosong').addEventListener('click', function(){ if (!rKosongSiap) { rKosongSiap = true; renderRetur(); rMsg('Paket benar-benar kosong (tidak ada barang kita di dalamnya)? Tekan <b>Yakin kosong</b> sekali lagi — semua isinya dicatat <b>kurang</b> dan masuk daftar klaim.', 'warn'); return; } rKosongSiap = false; simpanRetur(true); });
 $('r-tutup').addEventListener('click', function(){ if (returTerisi() && !rTutupSiap) { rTutupSiap = true; renderRetur(); return; } var selesai = returSelesai(); returKosongkan(); renderRetur(); rMsg(selesai ? '' : 'Paket ditutup tanpa disimpan; tetap ada di daftar "Belum diperiksa".', ''); $('r-scan').focus(); });
 $('r-antre-body').addEventListener('click', function(e){
@@ -1764,7 +1889,7 @@ function kirim(jenis, data, idemLama){
   api('mutasi', Object.assign({ n:150 }, data), idem).then(function(r){
     var ringkas = (data.items || []).reduce(function(s, it){ return s + Math.abs(Number(it.qty)); }, 0);
     var kata = { OUT:'keluar', PAKAI:'dipakai produksi / dikirim ke maklon', WRITE_OFF:'dihapus-bukukan (rusak/expired)', IN:'masuk', RETURN:'masuk karantina retur', ADJUST: jenis === 'keluar' ? 'dikurangi lewat koreksi' : 'ditambah lewat koreksi' }[data.tipe] || data.tipe;
-    var pesan = 'Tersimpan: ' + fmtNum(ringkas) + ' pcs ' + kata + (data.ref ? ' · ref ' + data.ref : '') + (r.duplikat ? ' (sudah tersimpan sebelumnya)' : '') + '.';
+    var pesan = 'Tersimpan: ' + fmtNum(ringkas) + ' pcs ' + kata + (data.ref ? ' · ref ' + data.ref : '') + (jenis === 'keluar' && data.tipe === 'OUT' && data.packer ? packerSesudahSimpan(data.packer) : '') + (r.duplikat ? ' (sudah tersimpan sebelumnya)' : '') + '.';
     if (jenis === 'keluar') { state.keluar = { ref:'', tipe:kTipe(), alasan:'', lines:[] }; $('k-ref').value = ''; $('k-alasan').value = ''; renderKeluar(); kMsg(pesan); $('k-ref').focus(); }
     else { state.masuk = { ref:'', tipe:mTipe(), catatan:'', lines:[] }; $('m-ref').value = ''; $('m-catatan').value = ''; renderMasuk(); mMsg(pesan); $('m-ref').focus(); }
     save(); toast('Tersimpan ke spreadsheet.'); beep(true);
@@ -1849,7 +1974,7 @@ function terimaScan(text){
   if (camTarget === 'cek') { tutupKamera(); renderCek(text); }
   else if (camTarget === 'keluar') { routeScanKeluar(text); }
   else if (camTarget === 'retur') { scanRetur(text); }
-  else if (camTarget === 'masuk') { tutupKamera(); var code = normSku(text); if (produkBySku(code) && !CMD[code]) bukaFormMasuk(code); else if (!state.masuk.ref) { state.masuk.ref = text; $('m-ref').value = text; save(); renderMasuk(); } }
+  else if (camTarget === 'masuk') { tutupKamera(); var code = normSku(text); if (kodePacker(code)) { mMsg('Itu kartu packer — dipakai di tab Keluar, bukan di sini.', true); beep(false); } else if (produkBySku(code) && !CMD[code]) bukaFormMasuk(code); else if (!state.masuk.ref) { state.masuk.ref = text; $('m-ref').value = text; save(); renderMasuk(); } }
 }
 
 /* ===== PRODUK ===== */
@@ -1949,8 +2074,9 @@ $('impor-jalankan').addEventListener('click', function(){
 });
 
 /* ===== LABEL (cetak) ===== */
-function labelProduk(){ return produkList().filter(function(p){ return p.aktif; }).concat([CMD['CMD-SIMPAN'], CMD['CMD-BATAL']]); }
-function labelBySku(sku){ return CMD[sku] || produkBySku(sku); }
+function kartuPacker(p){ return { sku:p.kode, nama:'KARTU PACKER ' + packerHuruf(p.kode), varian:p.nama || 'scan sebelum resi', ukuran:null, satuan:'', kat:'CMD', aktif:true, cmd:true, kartu:true }; }
+function labelProduk(){ return produkList().filter(function(p){ return p.aktif; }).concat([CMD['CMD-SIMPAN'], CMD['CMD-BATAL']]).concat(packerDaftar().map(kartuPacker)); }
+function labelBySku(sku){ if (CMD[sku]) return CMD[sku]; var k = packerTerdaftar(sku); return k ? kartuPacker(k) : produkBySku(sku); }
 var LY_FIELDS = ['cols','rows','w','h','mt','ml','gx','gy'];
 function layoutFromInputs(){ var L = state.layout; LY_FIELDS.forEach(function(k){ var v = parseFloat($('ly-' + k).value); if (!isNaN(v)) L[k] = v; }); var st = parseFloat($('ly-start').value), bh = parseFloat($('opt-barh').value); if (!isNaN(st)) L.start = st; if (!isNaN(bh)) L.barH = bh; L.cols = Math.max(1, Math.round(L.cols)); L.rows = Math.max(1, Math.round(L.rows)); L.start = Math.min(Math.max(1, Math.round(L.start || 1)), L.cols * L.rows); $('ly-start').max = L.cols * L.rows; L.teks = $('opt-teks').value; L.kode = $('opt-kode').value; L.nama = $('opt-nama').checked; L.varian = $('opt-varian').checked; L.harga = $('opt-harga').checked; L.rak = $('opt-rak').checked; L.preset = $('preset').value; }
 function inputsFromLayout(){ var L = state.layout; $('preset').value = presetById(L.preset || 'custom') ? (L.preset || 'custom') : 'custom'; $('btn-preset-hapus').hidden = !(presetById(L.preset) || {}).user; LY_FIELDS.forEach(function(k){ $('ly-' + k).value = L[k]; }); $('ly-start').value = L.start || 1; $('ly-start').max = L.cols * L.rows; $('opt-barh').value = L.barH; $('opt-teks').value = L.teks || 'normal'; $('opt-kode').value = L.kode || 'auto'; $('opt-barh-label').textContent = jenisKode(L) === 'qr' ? 'Ukuran QR (mm)' : 'Tinggi barcode (mm)'; $('opt-nama').checked = L.nama !== false; $('opt-varian').checked = L.varian !== false; $('opt-harga').checked = !!L.harga; $('opt-rak').checked = !!L.rak; }
@@ -1970,7 +2096,7 @@ $('preset').addEventListener('change', function(){ var p = presetById($('preset'
 LY_FIELDS.forEach(function(k){ $('ly-' + k).addEventListener('input', function(){ $('preset').value = 'custom'; $('btn-preset-hapus').hidden = true; layoutFromInputs(); save(); renderPreview(); }); });
 ['ly-start','opt-barh','opt-teks','opt-kode','opt-nama','opt-varian','opt-harga','opt-rak'].forEach(function(id){ $(id).addEventListener('input', function(){ layoutFromInputs(); save(); renderPreview(); }); $(id).addEventListener('change', function(){ layoutFromInputs(); save(); renderPreview(); }); });
 function jobList(){ var list = []; labelProduk().forEach(function(p){ var q = Number(state.job[p.sku] || 0); if (q > 0) list.push({ p:p, qty:Math.round(q) }); }); return list; }
-function renderQty(){ var q = $('cari-cetak').value.trim().toLowerCase(); var rows = labelProduk().filter(function(p){ return !q || (p.sku + ' ' + displayName(p)).toLowerCase().indexOf(q) >= 0; }); $('qty-body').innerHTML = rows.map(function(p){ return '<tr><td class="mono"><b>' + esc(p.sku) + '</b></td><td>' + esc(displayName(p)) + (p.cmd ? ' <span class="badge">perintah</span>' : '') + '</td><td class="num"><input type="number" class="qty" min="0" step="1" data-sku="' + esc(p.sku) + '" id="qty-' + esc(p.sku) + '" value="' + (state.job[p.sku] || '') + '" placeholder="0"></td></tr>'; }).join('') || '<tr><td colspan="3" class="muted">Tidak ada produk.</td></tr>'; }
+function renderQty(){ var q = $('cari-cetak').value.trim().toLowerCase(); var rows = labelProduk().filter(function(p){ return !q || (p.sku + ' ' + displayName(p)).toLowerCase().indexOf(q) >= 0; }); $('qty-body').innerHTML = rows.map(function(p){ return '<tr><td class="mono"><b>' + esc(p.sku) + '</b></td><td>' + esc(displayName(p)) + (p.kartu ? ' <span class="badge gold">kartu packer</span>' : p.cmd ? ' <span class="badge">perintah</span>' : '') + '</td><td class="num"><input type="number" class="qty" min="0" step="1" data-sku="' + esc(p.sku) + '" id="qty-' + esc(p.sku) + '" value="' + (state.job[p.sku] || '') + '" placeholder="0"></td></tr>'; }).join('') || '<tr><td colspan="3" class="muted">Tidak ada produk.</td></tr>'; }
 $('cari-cetak').addEventListener('input', renderQty);
 $('qty-body').addEventListener('input', function(e){ var el = e.target; if (!el.dataset || !el.dataset.sku) return; var v = parseInt(el.value, 10); if (!v || v < 0) delete state.job[el.dataset.sku]; else state.job[el.dataset.sku] = v; save(); renderPreview(); });
 $('btn-kosongkan').addEventListener('click', function(){ state.job = {}; save(); renderQty(); renderPreview(); });
@@ -2113,6 +2239,7 @@ function renderPengaturan(){
   var bisaBagi = !!execUrl() && state.online; $('s-share').hidden = !bisaBagi; if (bisaBagi) $('s-share-link').value = shareLink(); $('s-url-wrap').hidden = gas; $('s-intro').textContent = (gas ? 'Halaman ini dibuka dari link Apps Script, jadi alamat server sudah otomatis. Isi PIN (dari tab PENGATURAN di spreadsheet) dan nama petugas.' : 'Alamat web app dari Apps Script (berakhiran /exec), PIN dari tab PENGATURAN di spreadsheet, dan nama petugas yang memakai perangkat ini.') + ' Aplikasi versi ' + APP_VERSI + (state.cache && state.cache.versi ? ' · server versi ' + state.cache.versi : '') + '.';
   $('s-url').value = state.server.url; $('s-pin').value = state.server.pin; $('s-petugas').value = state.server.petugas;
   $('s-status').innerHTML = (state.server.url || gas) ? (state.online ? '<div class="note ok">Tersambung ke <b>' + esc(state.server.nama_gudang || 'server') + '</b> sebagai <b>' + esc(state.server.petugas) + '</b> (' + esc(state.server.role) + ').' + (state.lastSync ? ' Data terakhir ' + fmtWaktu(state.lastSync) + '.' : '') + '</div>' + (state.cache && state.cache.versi < 3 ? '<div class="note warn" style="margin-top:8px">Server (Code.gs) masih versi lama. Fitur <b>isi per kardus</b> dan <b>dipakai produksi / ke maklon</b> baru aktif setelah Code.gs terbaru ditempel di Apps Script dan di-deploy sebagai versi baru.</div>' : '') + (state.cache && state.cache.versi < 6 ? '<div class="note warn" style="margin-top:8px">Server (Code.gs) masih versi ' + state.cache.versi + '. Tab <b>Retur</b> (scan resi) baru aktif setelah Code.gs terbaru ditempel di Apps Script dan di-deploy sebagai versi baru.</div>' : '') + (state.cache && state.cache.versi === 6 && state.server.role === 'admin' ? '<div class="note" style="margin-top:8px">Server (Code.gs) versi 6. Tambahan retur — barang <b>kemasan rusak</b> dan <b>isi rusak</b> dipisah, tombol <b>Batal</b> untuk salah scan, ringkasan Owner yang baru — aktif setelah Code.gs versi 7 ditempel di Apps Script dan di-deploy sebagai versi baru (Deploy → Manage deployments → New version).</div>' : '') : '<div class="note warn">Alamat tersimpan, tapi sambungan terakhir gagal. Klik Sambungkan untuk mencoba lagi.</div>') : '';
+  if ((state.server.url || gas) && state.online && state.cache && state.cache.versi === 7) $('s-status').innerHTML += '<div class="note" style="margin-top:8px">Server (Code.gs) versi 7. Kartu packer sudah bisa dipakai (kodenya tersimpan di kolom catatan). <b>Nama packer</b> di layar, <b>cari resi</b> di tab Cek, dan tanda <b>video / isi tidak sesuai</b> di tab Retur aktif setelah Code.gs versi 8 dipasang.</div>';
   $('s-admin-card').hidden = !((state.server.url || gas) && state.server.role === 'admin');
   if (state.server.sheet_url) { $('s-sheet-link').href = state.server.sheet_url; $('s-sheet-link').hidden = false; } else $('s-sheet-link').hidden = true;
   $('kat-body').innerHTML = state.kategori.map(function(k, i){ var dipakai = produkList().filter(function(p){ return p.kat === k.kode; }).length; return '<tr><td><input type="text" class="mono" value="' + esc(k.kode) + '" data-i="' + i + '" data-k="kode" maxlength="4" style="width:80px"></td><td><input type="text" value="' + esc(k.nama) + '" data-i="' + i + '" data-k="nama"></td><td class="actions">' + (dipakai ? '<span class="muted small">dipakai ' + dipakai + ' produk</span>' : '<button class="btn sm danger" data-del="' + i + '">Hapus</button>') + '</td></tr>'; }).join('');
@@ -2147,7 +2274,7 @@ var siap = !!(state.server.pin && (state.server.url || viaGoogle()));
 if (!siap) startTab = 'pengaturan';
 showTab(startTab);
 if (siap) sync().catch(function(e){ toast(e.message, true); });
-window.APB = { state:function(){ return state; }, api:api, sync:sync, buildSheets:buildSheets, Code128:Code128, QR:QR, pdfBytes:pdfBytes, koreksiLayout:koreksiLayout, PRESETS:PRESETS, tambahKeluar:tambahKeluar, scanRetur:scanRetur, setLangkah:setLangkah };
+window.APB = { state:function(){ return state; }, api:api, sync:sync, buildSheets:buildSheets, Code128:Code128, QR:QR, pdfBytes:pdfBytes, koreksiLayout:koreksiLayout, PRESETS:PRESETS, tambahKeluar:tambahKeluar, scanRetur:scanRetur, setLangkah:setLangkah, routeScanKeluar:routeScanKeluar, setPacker:setPacker, renderCek:renderCek };
 })();
 </script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js'"></script>
